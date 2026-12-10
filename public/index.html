@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Long Tail Token Diligence — Solana due-diligence memos from CoinGecko data</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>🔍 Long Tail Token Diligence</h1>
+    <p class="sub">Paste a Solana token mint address — or a ticker — and get a short due-diligence memo. Every figure comes from live CoinGecko API data or an on-chain Solana lookup, and every figure links to its source. Not financial advice.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="search card">
+    <form id="search-form">
+      <input id="q" type="text" placeholder="Solana mint address or ticker, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263 or BONK" autocomplete="off" spellcheck="false">
+      <button type="submit" id="go">Check token</button>
+    </form>
+    <div class="examples">
+      Try:
+      <button class="chip" data-addr="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button>
+      <button class="chip" data-addr="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button>
+      <button class="chip" data-addr="So11111111111111111111111111111111111111112">Wrapped SOL</button>
+    </div>
+    <div id="resolve" class="resolve"></div>
+    <div id="status" class="status"></div>
+  </section>
+
+  <div id="memo" class="memo" hidden>
+    <section class="card" id="overview"></section>
+    <section class="card" id="verdict"></section>
+    <section class="card">
+      <h2>Price <span class="src">7-day chart · <a id="chart-src" href="#" target="_blank" rel="noopener">CoinGecko</a></span></h2>
+      <canvas id="chart" height="180"></canvas>
+      <p class="muted" id="chart-note"></p>
+    </section>
+    <section class="card" id="market"></section>
+    <section class="card" id="liquidity"></section>
+    <section class="card" id="holders"></section>
+    <section class="card" id="security"></section>
+    <section class="card" id="comparables"></section>
+    <p class="muted small" id="meta"></p>
+  </div>
+</main>
+
+<footer class="wrap">
+  <p>Data by <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Prices from GeckoTerminal on-chain data · Mint checks read the Solana chain directly · Built for the Long Tail: AI Agents with CoinGecko Data hackathon on <a href="https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data/" target="_blank" rel="noopener">Superteam Earn</a>.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
