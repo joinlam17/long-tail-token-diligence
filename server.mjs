@@ -39,10 +39,10 @@ function cached(key, fn) {
 }
 
 // --- CoinGecko fetch helper ---
-async function cg(path) {
+async function cg(path, timeoutMs = 20_000) {
   const r = await fetch(CG + path, {
     headers: { 'x-cg-pro-api-key': KEY, accept: 'application/json' },
-    signal: AbortSignal.timeout(20_000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!r.ok) {
     const body = await r.text().catch(() => '');
@@ -333,18 +333,33 @@ function fmtUsd(v) {
 
 // --- ticker / name search -> Solana addresses ---
 async function resolveQuery(q) {
-  const res = await cg(`/search?query=${encodeURIComponent(q)}`);
-  const coins = (res.coins || []).slice(0, 5);
-  const out = [];
-  for (const c of coins) {
+  let coins = [];
+  try {
+    // /search is the slowest CoinGecko endpoint — give it 30s.
+    const res = await cg(`/search?query=${encodeURIComponent(q)}`, 30_000);
+    coins = (res.coins || []).slice(0, 5);
+  } catch (err) {
+    // Fallback: /search down or too slow — try a direct coin lookup.
+    // Works when the CoinGecko id is the lowercase slug (e.g. bonk, solana).
+    console.warn('[warn] /search failed, trying direct lookup:', err.message);
+    try {
+      const full = await cg(`/coins/${encodeURIComponent(q.toLowerCase())}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`, 20_000);
+      if (full?.platforms?.solana) {
+        return [{ id: full.id, name: full.name, symbol: full.symbol, marketCapRank: full.market_cap_rank ?? null, solanaAddress: full.platforms.solana }];
+      }
+    } catch { /* fall through to the error below */ }
+    throw new Error(`CoinGecko search failed: ${err.message}`);
+  }
+  // Detail fetches are independent — run them in parallel instead of one by one.
+  const out = await Promise.all(coins.map(async (c) => {
     try {
       const full = await cg(`/coins/${c.id}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`);
-      out.push({
+      return {
         id: c.id, name: c.name, symbol: c.symbol, marketCapRank: c.market_cap_rank ?? null,
         solanaAddress: full?.platforms?.solana || null,
-      });
-    } catch { out.push({ id: c.id, name: c.name, symbol: c.symbol, marketCapRank: c.market_cap_rank ?? null, solanaAddress: null }); }
-  }
+      };
+    } catch { return { id: c.id, name: c.name, symbol: c.symbol, marketCapRank: c.market_cap_rank ?? null, solanaAddress: null }; }
+  }));
   return out;
 }
 
